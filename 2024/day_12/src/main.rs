@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::fs;
 
 use env_logger::Builder;
-use log::{debug, info};
+use log::{debug, error, info};
 
 struct Garden {
     width: usize,
@@ -143,10 +143,26 @@ impl GardenPlot {
 
     fn count_corners(&mut self) {
         let mut corners = 0;
-        let directions = [(0, 1), (1, 0), (0, -1), (-1, 0)];
+        let directions: [(isize, isize); 4] = [(0, 1), (1, 0), (0, -1), (-1, 0)];
         self.plants.sort();
 
-        if let Some((start_x, start_y)) = self.plants.first() {}
+        let mut dir = 0;
+        let (current_x, current_y): (isize, isize);
+        match self.plants.first() {
+            Some((start_x, start_y)) => {
+                (current_x, current_y) = (*start_x as isize, *start_y as isize)
+            }
+            None => {
+                error!("No start point found!");
+                return;
+            }
+        }
+        let (dx, dy) = directions[0];
+        if let Some((start_x, start_y)) = self.plants.first() {
+            let (new_x, new_y) = ((current_x + dx) as usize, (current_y + dy) as usize);
+            if self.plants.contains(&(new_x, new_y)) {}
+            let direction = directions[dir % directions.len()];
+        }
     }
 }
 
