@@ -54,6 +54,11 @@ fn part_two() -> std::io::Result<usize> {
             if let Ok(dn) = str::parse::<isize>(amount) {
                 num -= dn;
 
+                if num == 0 {
+                    times_at_zero += 1;
+                    continue;
+                }
+
                 while num < 0 {
                     num += 100;
                     if num == 0 {
@@ -68,6 +73,11 @@ fn part_two() -> std::io::Result<usize> {
         } else if direction == "R" {
             if let Ok(dn) = str::parse::<isize>(amount) {
                 num += dn;
+
+                if num == 0 {
+                    times_at_zero += 1;
+                    continue;
+                }
 
                 while num > 99 {
                     num -= 100;
