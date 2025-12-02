@@ -37,61 +37,44 @@ fn part_one() -> std::io::Result<usize> {
     Ok(times_at_zero)
 }
 
-fn part_two() -> std::io::Result<usize> {
-    let mut num: isize = 50;
-    let mut times_at_zero: usize = 0;
+fn part_two() -> std::io::Result<isize> {
+    let mut num = 50;
+    let mut times_at_zero = 0;
 
     let f = File::open("data/input")?;
     let reader = BufReader::new(f);
 
     for line in reader.lines() {
+        let old_num = num;
         let line = line?;
         if line.is_empty() {
             break;
         }
         let (direction, amount) = line.split_at(1);
+        let dn = amount.parse::<isize>().unwrap();
+
         if direction == "L" {
-            if let Ok(dn) = str::parse::<isize>(amount) {
-                num -= dn;
+            num -= dn;
+            let revolutions = num.div_euclid(100);
+            let remainder = num.rem_euclid(100);
 
-                if num == 0 {
-                    times_at_zero += 1;
-                    continue;
-                }
-
-                while num < 0 {
-                    num += 100;
-                    if num == 0 {
-                        times_at_zero += 1;
-                        continue;
-                    }
-                    times_at_zero += 1;
-                }
-            } else {
-                println!("Error converting amount {amount} to number.");
+            if old_num == 0 {
+                times_at_zero -= 1;
             }
-        } else if direction == "R" {
-            if let Ok(dn) = str::parse::<isize>(amount) {
-                num += dn;
 
-                if num == 0 {
-                    times_at_zero += 1;
-                    continue;
-                }
-
-                while num > 99 {
-                    num -= 100;
-                    if num == 0 {
-                        times_at_zero += 1;
-                        continue;
-                    }
-                    times_at_zero += 1;
-                }
-            } else {
-                println!("Error converting amount {amount} to number.");
+            if remainder == 0 {
+                times_at_zero += 1;
             }
+
+            times_at_zero += revolutions.abs();
+            num = remainder;
         } else {
-            println!("Invalid direction {direction} (amount {amount})");
+            num += dn;
+            let revolutions = num.div_euclid(100);
+            let remainder = num.rem_euclid(100);
+
+            times_at_zero += revolutions;
+            num = remainder;
         }
     }
 
