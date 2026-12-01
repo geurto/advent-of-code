@@ -14,9 +14,8 @@ fn main() -> std::io::Result<()> {
         occ[num] += 1;
     }
 
-    let mut indices: Vec<usize> = (0..999).collect();
-    indices.sort_by(|&a, &b| occ[b].cmp(&occ[a]));
-    let filtered: Vec<usize> = indices.into_iter().filter(|&x| occ[x] != 0).collect();
+    let mut filtered: Vec<usize> = (0..occ.len()).filter(|&x| occ[x] != 0).collect();
+    filtered.sort_by_key(|&x| std::cmp::Reverse(occ[x]));
     println!("Top 3: {:?}", &filtered[..3]);
     let product_highest: usize = filtered[..3].iter().product();
 
