@@ -5,7 +5,7 @@ fn main() -> std::io::Result<()> {
     let file = File::open("data/input")?;
     let reader = BufReader::new(file);
 
-    let mut occ: [u64; 1000] = [0; 1000];
+    let mut occ: [usize; 1000] = [0; 1000];
 
     for line in reader.lines() {
         let line = line?;
@@ -16,10 +16,7 @@ fn main() -> std::io::Result<()> {
 
     let mut indices: Vec<usize> = (0..999).collect();
     indices.sort_by(|&a, &b| occ[b].cmp(&occ[a]));
-    let filtered: Vec<usize> = indices
-        .into_iter()
-        .filter_map(|x| if occ[x] == 0 { None } else { Some(x) })
-        .collect();
+    let filtered: Vec<usize> = indices.into_iter().filter(|&x| occ[x] != 0).collect();
     println!("Top 3: {:?}", &filtered[..3]);
     let product_highest: usize = filtered[..3].iter().product();
 
