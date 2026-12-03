@@ -3,75 +3,63 @@ use std::io::{BufRead, BufReader};
 
 struct Forest {
     grid: Vec<Vec<bool>>,
+    // indices of all trees for more efficient computation
+    trees: Vec<(isize, isize)>,
 }
 
 impl Forest {
     fn new(input_file: &str) -> std::io::Result<Self> {
         let grid = create_grid(input_file)?;
-        Ok(Self { grid })
+        let trees = grid
+            .iter()
+            .enumerate()
+            .flat_map(|(r, row)| {
+                row.iter()
+                    .enumerate()
+                    .filter(|&(_, &t)| t)
+                    .map(move |(c, _)| (r as isize, c as isize))
+            })
+            .collect();
+        Ok(Self { grid, trees })
     }
 
-    fn check_is_square(&self, row: usize, col: usize, size: usize) -> bool {
-        // Assume top-left and top-right are already trees
-        self.grid[row + size][col] && self.grid[row + size][col + size]
+    fn is_tree(&self, r: isize, c: isize) -> bool {
+        r >= 0
+            && c >= 0
+            && self
+                .grid
+                .get(r as usize)
+                .and_then(|row| row.get(c as usize))
+                .copied()
+                .unwrap_or(false)
     }
 
-    fn check_is_rotated_square(&self, row: usize, col: usize, dr: usize, dc: usize) -> bool {
-        // Again, top-left (0, 0) and top-right (+dr, +dc) are fixed
-        // For the third point, it's (+dc, -dr) compared to p2
-        // The fourth point is (-dr, -dc) compared to p3
-        self.grid[row + dr + dc][col + dc - dr] && self.grid[row + dc][col - dr]
-    }
-
-    fn count_squares(&self) -> usize {
+    fn count_squares(&self, with_rotation: bool) -> usize {
         let mut total_squares: usize = 0;
 
-        // Go through each place on the grid
-        for (y, row) in self.grid.iter().enumerate() {
-            for (x, tree) in row.iter().enumerate() {
-                // No tree, no check
-                if !tree {
+        // Go through only the trees
+        for (i, &(r1, c1)) in self.trees.iter().enumerate() {
+            for &(r2, c2) in &self.trees[i + 1..] {
+                let (dr, dc) = (r2 - r1, c2 - c1);
+
+                // For normal squares, dr == 0 for the second tree
+                if !with_rotation && dr > 0 {
+                    break;
+                }
+
+                // Check only trees to the right as second tree
+                if dc <= 0 {
                     continue;
                 }
-                // Check all other subsequent places in row
-                for d in 1..(row.len() - x).min(self.grid.len() - y) {
-                    // If a tree is at distance d, run the check
-                    if row[x + d] && self.check_is_square(y, x, d) {
-                        total_squares += 1;
-                    }
+
+                // Check third and fourth trees
+                if self.is_tree(r1 + dc, c1 - dr) && self.is_tree(r2 + dc, c2 - dr) {
+                    total_squares += 1;
                 }
             }
         }
 
         println!("Total squares: {}", total_squares);
-        total_squares
-    }
-
-    fn count_rotated_squares(&self) -> usize {
-        let mut total_squares: usize = 0;
-
-        for (y, row) in self.grid.iter().enumerate() {
-            for (x, tree) in row.iter().enumerate() {
-                if !tree {
-                    continue;
-                }
-
-                // Check all subsequent places in grid (bottom-right)
-                for dc in 1..(row.len() - x).min(self.grid.len() - y) {
-                    for dr in 1..(self.grid.len() - y) {
-                        if self.grid[y + dr][x + dc]
-                            && y + dr + dc < self.grid.len()
-                            && (x as i16) - (dr as i16) >= 0
-                            && self.check_is_rotated_square(y, x, dr, dc)
-                        {
-                            total_squares += 1;
-                        }
-                    }
-                }
-            }
-        }
-
-        println!("Total squares, allowing rotation: {}", total_squares);
         total_squares
     }
 }
@@ -105,13 +93,11 @@ fn create_grid(input_file: &str) -> std::io::Result<Vec<Vec<bool>>> {
 }
 
 fn part_one(input_file: &str) -> usize {
-    let forest: Forest = Forest::new(input_file).unwrap();
-    forest.count_squares()
+    Forest::new(input_file).unwrap().count_squares(false)
 }
 
 fn part_two(input_file: &str) -> usize {
-    let forest: Forest = Forest::new(input_file).unwrap();
-    forest.count_squares() + forest.count_rotated_squares()
+    Forest::new(input_file).unwrap().count_squares(true)
 }
 
 fn main() {
