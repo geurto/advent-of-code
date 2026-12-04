@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs::{File, read_to_string};
 use std::io::{BufRead, BufReader};
 
-fn check_hashset_size(code: &String, len: usize) -> bool {
+fn check_hashset_size(code: &str, len: usize) -> bool {
     // For each character in c=0..len
     let chars: Vec<char> = code.chars().collect();
     for n in 0..len {
@@ -25,9 +25,9 @@ fn check_hashset_size(code: &String, len: usize) -> bool {
     true
 }
 
-fn find_smallest_pattern(line: &String) -> usize {
+fn find_smallest_pattern(line: &str) -> usize {
     for l in 1..line.len() {
-        if check_hashset_size(&line, l) {
+        if check_hashset_size(line, l) {
             return l;
         }
     }
