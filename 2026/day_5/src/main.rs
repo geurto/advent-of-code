@@ -101,14 +101,13 @@ fn part_one(input_file: &str) -> usize {
     // Gather operations
     let ops = parse_ops(&ops_str).unwrap();
 
-    // Calculate one step and memoize
     let mut possible_values: HashSet<usize> = HashSet::from([0]);
 
     for i in 0..3 {
         let current_values: HashSet<usize> = possible_values.clone();
         for n in current_values {
-            for op in ops.clone() {
-                possible_values.insert(apply(n, &op));
+            for op in &ops {
+                possible_values.insert(apply(n, op));
             }
         }
         println!("Possible values after step {}: {:?}", i, possible_values);
@@ -126,9 +125,16 @@ fn part_two(input_file: &str) -> usize {
 
     // Calculate one step and memoize
     let mut possible_values: HashSet<usize> = HashSet::from([0]);
+    let mut to_visit: Vec<usize> = vec![0];
 
-    // If !possible_values.insert(), continue
-    // If n > 9999, continue
+    while let Some(n) = to_visit.pop() {
+        for op in &ops {
+            let m = apply(n, op);
+            if m <= 9999 && possible_values.insert(m) {
+                to_visit.push(m);
+            }
+        }
+    }
     possible_values.iter().sum()
 }
 
